@@ -5,11 +5,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Encuesta a clientes · Campo Jalean</title>
-<meta name="description" content="¿Qué pensás del agua y el servicio? Unos 5 minutos. 15% de descuento al completarla (tope $2.000). Respuestas confidenciales. Realizada por Periferia Consultora.">
+<meta name="description" content="¿Qué pensás del agua y el servicio? Unos 5 minutos. Al completarla tenés un beneficio en tu próxima compra. Respuestas confidenciales. Realizada por Periferia Consultora.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Periferia Consultora">
 <meta property="og:title" content="Encuesta a clientes · Campo Jalean">
-<meta property="og:description" content="¿Qué pensás del agua y el servicio? Unos 5 minutos. 15% de descuento al completarla (tope $2.000). Respuestas confidenciales.">
+<meta property="og:description" content="¿Qué pensás del agua y el servicio? Unos 5 minutos. Al completarla tenés un beneficio en tu próxima compra. Respuestas confidenciales.">
 <meta property="og:url" content="https://encuesta.periferia.ar/revisiones/">
 <meta property="og:image" content="https://encuesta.periferia.ar/og.png?v=3">
 <meta property="og:image:width" content="1200">
@@ -192,6 +192,13 @@ textarea.text-input{min-height:100px;resize:vertical;line-height:1.5}
 .result-promise{background:var(--surface);border:1px solid var(--bordeaux);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;text-align:left}
 .result-promise p{font-size:13px;color:var(--tinta);line-height:1.6}
 .result-promise strong{color:var(--bordeaux);font-weight:500}
+.cupon{text-align:center}
+.cupon .cupon-tit{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--bordeaux);font-weight:500;margin-bottom:6px}
+.cupon .cupon-ben{font-size:15px;color:var(--tinta);line-height:1.5;margin-bottom:12px}
+.cupon .cupon-cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;font-weight:600;letter-spacing:.06em;color:var(--tinta);border:2px dashed var(--bordeaux);border-radius:10px;padding:10px 8px;margin:0 auto 6px;word-break:break-all}
+.cupon .cupon-vence{font-size:13px;color:var(--tinta-60);margin-bottom:14px}
+.cupon ol{text-align:left;font-size:13px;color:var(--tinta);line-height:1.55;padding-left:20px;margin:0}
+.cupon ol li{margin-bottom:4px}
 .thanks-ola-meta{font-family:var(--sans);font-weight:400;font-size:9.5px;color:var(--tinta-60);letter-spacing:.18em;text-transform:uppercase;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .btn-dark{width:100%;padding:13px;border-radius:var(--radius);background:var(--carbon);border:none;color:var(--crema);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer}
 .ok-msg{font-size:11px;color:var(--oliva);margin-top:8px;display:none;letter-spacing:.04em}
@@ -366,7 +373,7 @@ html,body{font-size:17px}
       <div class="welcome-meta-item"><div class="val">Confidencial</div><div class="lbl">respuestas</div></div>
       <div class="welcome-meta-item"><div class="val">Clientes</div><div class="lbl">Campo Jalean</div></div>
     </div>
-    <div class="welcome-sorteo">🎁 Al completarla tenés un <b>15% de descuento</b> en tu próxima compra de Campo Jalean (tope de $2.000).<br><br>Respondela si sos <b>quien compra el agua</b> en tu casa o empresa. Si no, pasale el link a esa persona.<br><br>🔒 Tu link es personal y tus respuestas, confidenciales: Campo Jalean solo ve resultados generales.</div>
+    <div class="welcome-sorteo">🎁 Al completarla tenés un <b>beneficio en tu próxima compra</b> de Campo Jalean.<br><br>Respondela si sos <b>quien compra el agua</b> en tu casa o empresa. Si no, pasale el link a esa persona.<br><br>🔒 Tu link es personal y tus respuestas, confidenciales: Campo Jalean solo ve resultados generales.</div>
     <button class="btn-start" onclick="startSurvey()">Empezar encuesta</button>
     <p class="privacy-note">Hecha por Periferia Consultora · Participar es voluntario</p>
   </div>
@@ -381,9 +388,7 @@ html,body{font-size:17px}
     <div class="check-anim">✓</div>
     <div class="thanks-title">¡Gracias por responder!</div>
     <p class="thanks-sub">Tu respuesta quedó registrada. Nos ayuda a entender qué valoran los clientes y qué se puede mejorar del servicio.</p>
-    <div class="result-promise">
-      <p><strong>🎁 Ya tenés tu 15% de descuento</strong> en tu próxima compra de Campo Jalean (tope de $2.000).</p>
-    </div>
+    <div class="result-promise cupon" id="cupon-box"></div>
     <div class="result-promise">
       <p><strong>Tus respuestas son confidenciales.</strong> Campo Jalean recibe solo resultados generales, nunca respuestas individuales.</p>
     </div>
@@ -634,7 +639,7 @@ const SECTIONS = [
 { id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
   { id:'p30', type:'multichips', max:2, shuffle:true, pin:'Para conversar con ustedes: ¿qué mejoras son posibles y conviene preguntar?', label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
   { id:'p31', type:'cards', label:'Desde que sos cliente, ¿le recomendaste Campo Jalean a alguien?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
-  { id:'mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail para mandar el código del beneficio.', label:'¿A qué mail te mandamos el código de tu beneficio?', note:'Si no tenés mail, dejalo en blanco.', ph:'nombre@ejemplo.com' },
+  { id:'mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail de contacto. El código del beneficio se muestra en la pantalla final.', label:'¿Cuál es tu mail?', note:'Es opcional. Lo usamos solo si hace falta contactarte por tu beneficio.', ph:'nombre@ejemplo.com' },
 ]},
 
 // ---------------- EMPRESAS ----------------
@@ -650,7 +655,7 @@ const SECTIONS = [
 { id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
   { id:'e6', type:'cards', label:'Desde que son clientes, ¿recomendaste Campo Jalean a otra empresa o a un colega?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
   { id:'e7', type:'multichips', max:2, shuffle:true, label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
-  { id:'e_mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail para mandar el código del beneficio.', label:'¿A qué mail te mandamos el código de tu beneficio?', note:'Si no tenés mail, dejalo en blanco.', ph:'nombre@ejemplo.com' },
+  { id:'e_mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail de contacto. El código del beneficio se muestra en la pantalla final.', label:'¿Cuál es tu mail?', note:'Es opcional. Lo usamos solo si hace falta contactarte por tu beneficio.', ph:'nombre@ejemplo.com' },
 ]},
 ];
 
@@ -931,6 +936,9 @@ function previewBuild(){
   caseUUID = 'preview'; startTime = Date.now();
   responses = { uuid:'preview', cod:'PREVIEW', consent:'mensaje' };
   buildSections(); previewDecorate();
+  const box = document.getElementById('cupon-box');
+  if (box) box.innerHTML = '<div class="pv-cond">Vista previa · hogares ven:</div>' + cuponHTML(cuponDe({p1:'hogar', cod:'XXXXXX', cod_ok:1}))
+    + '<div class="pv-cond" style="margin-top:18px">Empresas y «los dos» ven:</div>' + cuponHTML(cuponDe({p1:'empresa', cod:'XXXXXX', cod_ok:1}));
 }
 function pvStep(dir){
   const list = PV_SCREENS().map(x=>x[0]), i = list.indexOf(currentScreen);
@@ -1075,13 +1083,41 @@ async function finishSurvey(){
     responses.q_recta = recta;
     responses.q_honeypot = responses.hp ? 1 : 0; delete responses.hp;
     responses.q_ok = (!responses.q_rapido && !responses.q_recta && !responses.q_honeypot) ? 1 : 0;
+    // beneficio: código para mostrar al repartidor (se guarda también en la planilla)
+    const cup = cuponDe(responses);
+    responses.cupon = cup.codigo; responses.vence = cup.venceISO;
     await saveResponse(responses);
+    renderCupon(cup);
     goToScreen('thanks');
   } catch(e){
     btn.disabled = false; btn.textContent = 'Enviar respuestas ✓'; btn.style.opacity = '1';
   }
   btn.disabled = false; btn.style.opacity = '1';
 }
+// Beneficio por completar: hogares, 20% de descuento (tope $3.000); empresas y «los dos», un bidón extra de regalo.
+// El código lleva el código de cliente de la encuesta, así Campo Jalean lo cruza con su planilla de envío. Vence a los 15 días.
+const CUPON_DIAS = 15;
+function cuponDe(r){
+  const emp = r.p1==='empresa' || r.p1==='ambos';
+  const base = r.prueba ? 'PRUEBA' : (r.cod_ok ? r.cod : String(r.uuid||'').replace(/-/g,'').slice(0,8).toUpperCase());
+  const v = new Date(Date.now() + CUPON_DIAS*864e5);
+  const pad = n => String(n).padStart(2,'0');
+  return { emp, codigo:(emp ? 'BIDONEXTRA-' : 'DESCUENTO20-') + base,
+    ben: emp ? 'Un <b>bidón extra de regalo</b> en tu próxima compra de Campo Jalean.' : '<b>20% de descuento</b> en tu próxima compra de Campo Jalean (tope de $3.000).',
+    vence: pad(v.getDate())+'/'+pad(v.getMonth()+1)+'/'+v.getFullYear(), venceISO: v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate()) };
+}
+function cuponHTML(c){
+  return `<div class="cupon-tit">🎁 Tu beneficio</div>
+    <div class="cupon-ben">${c.ben}</div>
+    <div class="cupon-cod">${c.codigo}</div>
+    <div class="cupon-vence">Válido hasta el ${c.vence}</div>
+    <ol>
+      <li><b>Sacale una captura</b> a esta pantalla.</li>
+      <li>En tu próxima compra, <b>mostrásela al repartidor</b>.</li>
+      <li>Si no podés mostrársela, mandá la captura al WhatsApp de Campo Jalean.</li>
+    </ol>`;
+}
+function renderCupon(c){ const b = document.getElementById('cupon-box'); if (b) b.innerHTML = cuponHTML(c); }
 function flatten(data){
   const out = {};
   Object.entries(data).forEach(([k,v])=>{ out[k] = Array.isArray(v) ? v.join('|') : v; });
@@ -1104,7 +1140,7 @@ function columnasPlanilla(){
     else cols.push(q.id);
     if (q.other) cols.push(q.id+'_otro');
   }));
-  return cols.concat(['duration','q_ok']);
+  return cols.concat(['cupon','vence','duration','q_ok']);
 }
 function filaPlanilla(flat){
   const fila = {};
