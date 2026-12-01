@@ -517,8 +517,8 @@ const PALABRAS_DEF = [
   ['practica','Práctica','+'], ['poco_practica','Poco práctica','-'],
   ['cercana','Cercana','+'], ['impersonal','Impersonal','-'],
   ['accesible','Accesible de precio','+'], ['cara','Cara','-'],
-  ['riojana','Riojana','d'], ['afuera','De afuera','d'] ];
-const PALABRAS = [...PALABRAS_DEF.map(([v,t])=>O(v,t)), O('ninguna','Ninguna de estas')];
+  ['riojana','Riojana','d'], ['afuera','De afuera','d'], ['montana','De montaña','d'] ];
+const PALABRAS = [...PALABRAS_DEF.map(([v,t])=>O(v,t)), O('otro','Otra palabra'), O('ninguna','Ninguna de estas')];
 const VALENCIA = Object.fromEntries(PALABRAS_DEF.map(([v,,s])=>[v,s]));
 const OPUESTAS = [['natural','procesada'],['pura','dudas'],['rica','pesada'],['especial','comun'],['practica','poco_practica'],['cercana','impersonal'],['accesible','cara']];
 const MEJORAS = [
@@ -534,7 +534,7 @@ const MEJORAS = [
 const SECTIONS = [
 { id:'s0', tag:'0', title:'Para empezar', sub:'Una primera pregunta para mostrarte las preguntas que te corresponden.', qs:[
   { id:'p1', type:'cards', label:'¿Dónde recibís el agua Campo Jalean?', opts:[
-    O('hogar','Para mi casa'), O('empresa','Para una empresa, comercio u oficina'), O('ambos','Para los dos','Respondé pensando en tu casa') ] },
+    O('hogar','En mi casa'), O('empresa','En una empresa, comercio u oficina'), O('ambos','En los dos lugares','Respondé pensando en tu casa') ] },
 ]},
 
 // ---------------- HOGARES ----------------
@@ -570,20 +570,22 @@ const SECTIONS = [
     O('redes','Por redes sociales'), O('evento','En un evento o stand'), O('otro','De otra forma','Especificá') ] },
   { id:'p17', type:'chips', label:'¿Usás o usaste otra marca de agua en <b>bidón retornable</b> en tu casa?', note:'Bidones de 12 o 20 litros que se devuelven. No cuentan las botellas que se compran sueltas.', opts:[O('no','No'),O('antes','Sí, antes de Campo Jalean'),O('vez','Sí, la uso a la vez')] },
   { id:'p17a', type:'text', label:'¿Qué marca?', ph:'Si no te acordás, escribí «no me acuerdo»', showIf:OTRA_MARCA },
-  { id:'p17b', type:'text', req:false, label:'¿Por qué elegís Campo Jalean frente a esa otra marca? <span style="color:var(--tinta-60);font-size:12px">(opcional)</span>', ph:'En pocas palabras', showIf:OTRA_MARCA },
+  { id:'p17b', type:'multichips', shuffle:true, other:'otro', otherPh:'¿Cuál?', pvNote:'Cambio (1/12): pasa de abierta a opciones, a pedido de Campo Jalean.', label:'¿Por qué elegís Campo Jalean frente a esa otra marca?', note:'Podés marcar varios.', showIf:OTRA_MARCA, opts:[
+    O('rica','Es más rica'), O('practica','Es más práctica'), O('habito','Ya me hice el hábito'), O('precio','Tiene mejor precio'),
+    O('reparto','Tiene mejor servicio de reparto'), O('calidad','Confío más en su calidad'), O('vertiente','Es agua de vertiente'), O('riojana','Es riojana'), O('otro','Otro motivo') ] },
   { id:'p18o', type:'cards', pvNote:'Nuevo (29/10): reemplaza «lo primero que se te viene a la cabeza».', label:'¿Conocés el origen del agua Campo Jalean?', opts:[
     O('si','Conozco el origen del agua'), O('algo','Tengo una idea, pero no lo sé bien'), O('no','No conozco en absoluto de dónde viene') ] },
 ]},
 
 { id:'sE', tag:'E1', path:'hog', title:'Cómo ves a Campo Jalean', sub:'No hay respuestas correctas: nos interesa tu opinión.', qs:[
-  { id:'p19', type:'multichips', shuffle:true, exclusive:['ninguna'], label:'¿Qué palabras describen a Campo Jalean? Marcá <b>todas</b> las que la describan.', note:'Podés marcar las que quieras.', opts:PALABRAS },
+  { id:'p19', type:'multichips', shuffle:true, exclusive:['ninguna'], other:'otro', otherPh:'Escribí la palabra', pvNote:'Cambio (1/12): se suman «De montaña» y «Otra palabra».', label:'¿Qué palabras describen a Campo Jalean? Marcá <b>todas</b> las que la describan.', note:'Podés marcar las que quieras.', opts:PALABRAS },
   { id:'p19p', type:'principal', from:'p19', label:'De las que marcaste, ¿cuál la describe <b>mejor</b>?', showIf:r=>(r.p19||[]).filter(v=>v!=='ninguna').length>1 },
 ]},
 
 { id:'sE2', tag:'E2', path:'hog', title:'Campo Jalean en detalle', sub:'Algunas preguntas más sobre la marca.', qs:[
   { id:'p19d', type:'pares', shuffle:true, label:'¿Cómo describirías a Campo Jalean? En cada fila, marcá el punto más cercano a la frase que mejor la describe.', note:'Los puntos del medio son posiciones intermedias.',
     rows:[ // pos = polo favorable (para recodificar: 5 = favorable; la polaridad se alterna). Sin pos = descriptivo: solo valor crudo (1 = izquierda, 5 = derecha).
-      { v:'a', l:'Natural, de vertiente', r:'Procesada, de planta', pos:'l' },
+      { v:'a', l:'Natural, de vertiente de alta montaña', r:'Procesada, de planta', pos:'l' },
       { v:'c', l:'De sabor liviano', r:'De sabor duro', pos:'l' },
       { v:'f', l:'Poco práctica de recibir y usar', r:'Práctica de recibir y usar', pos:'r' },
       { v:'h', l:'Calidad premium', r:'Calidad regular', pos:'l' },
@@ -634,9 +636,10 @@ const SECTIONS = [
   { id:'p27', type:'chips', label:'¿Hasta qué distancia irías a recargar?', showIf:RECARGA, opts:[O('1_15','Entre 1 y 15 cuadras'),O('15_30','Entre 15 y 30 cuadras'),O('30','Más de 30 cuadras')] },
 ]},
 
-{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
+{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
   { id:'p30', type:'multichips', max:2, shuffle:true, pin:'Conversar con el cliente: qué mejoras son posibles y conviene preguntar.', label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
   { id:'p31', type:'cards', label:'Desde que sos cliente, ¿le recomendaste Campo Jalean a alguien?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
+  { id:'mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail para mandar el código del beneficio.', label:'¿A qué mail te mandamos el código de tu beneficio?', note:'Si no tenés mail, dejalo en blanco.', ph:'nombre@ejemplo.com' },
 ]},
 
 // ---------------- EMPRESAS ----------------
@@ -649,9 +652,10 @@ const SECTIONS = [
   { id:'e4', type:'chips', label:'¿Quién decide la compra del agua?', opts:[O('yo','Yo (dueño/a o titular)'),O('admin','Encargado/a o administración'),O('varios','Se decide entre varios'),O('otra','Otra persona')] },
   { id:'e5', type:'chips', label:'¿Cómo compran el agua?', opts:[O('fija','Con una entrega fija acordada'),O('pedido','Pedimos cuando hace falta')] },
 ]},
-{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
+{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
   { id:'e6', type:'cards', label:'Desde que son clientes, ¿recomendaste Campo Jalean a otra empresa o a un colega?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
   { id:'e7', type:'multichips', max:2, shuffle:true, label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
+  { id:'e_mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail para mandar el código del beneficio.', label:'¿A qué mail te mandamos el código de tu beneficio?', note:'Si no tenés mail, dejalo en blanco.', ph:'nombre@ejemplo.com' },
 ]},
 ];
 
@@ -728,6 +732,9 @@ function renderQ(q){
       body = `<input type="text" inputmode="numeric" maxlength="3" class="text-input" style="max-width:150px" placeholder="${q.ph||''}" oninput="setNum('${q.id}',this)"> <span style="font-size:13px;color:var(--tinta-60);margin-left:6px">años</span>`; break;
     case 'text':
       body = `<input type="text" class="text-input" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value)">`; break;
+    case 'email':
+      err = 'Revisá el mail: parece que está mal escrito.';
+      body = `<input type="email" inputmode="email" autocomplete="email" class="text-input" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value.trim())">`; break;
     case 'textarea':
       body = `<textarea class="text-input" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value)"></textarea>`; break;
     case 'principal':
@@ -755,7 +762,7 @@ function renderQ(q){
     case 'info':
       body = q.html; break;
   }
-  const otherWrap = q.other ? `<div id="${q.id}-otro-wrap" style="display:none;margin-top:8px"><input type="text" class="text-input" placeholder="${q.otherPh||'Especificá'}" style="font-size:13px;padding:10px 14px" oninput="responses['${q.id}_otro']=this.value"></div>` : '';
+  const otherWrap = q.other ? `<div id="${q.id}-otro-wrap" style="display:none;margin-top:8px"><input type="text" class="text-input" placeholder="${q.otherPh||'Especificá'}" style="font-size:13px;padding:10px 14px" oninput="responses['${q.id}_otro']=this.value;otroInput('${q.id}')"></div>` : '';
   return `<div class="q-block" id="qb-${q.id}">${label}${note}${body}${otherWrap}<div class="q-error" data-def="${err}">${err}</div></div>`;
 }
 function buildSections(){
@@ -845,8 +852,10 @@ function renderPrincipal(q){
   const sel = PREVIEW ? src.opts.map(o=>o.v).filter(v=>!excl.includes(v)) : (responses[q.from]||[]).filter(v=>!excl.includes(v));
   if (responses[q.id] && !sel.includes(responses[q.id])) delete responses[q.id];
   const ord = (responses['ord_'+q.from]||'').split(','), pos = v => { const i = ord.indexOf(v); return i<0 ? 999 : i; };
-  box.innerHTML = src.opts.filter(o=>sel.includes(o.v)).sort((a,b)=>pos(a.v)-pos(b.v)).map(o=>`<div class="chip${responses[q.id]===o.v?' selected':''}" data-v="${o.v}" onclick="pick('${q.id}',this)">${o.t}</div>`).join('');
+  box.innerHTML = src.opts.filter(o=>sel.includes(o.v)).sort((a,b)=>pos(a.v)-pos(b.v)).map(o=>`<div class="chip${responses[q.id]===o.v?' selected':''}" data-v="${o.v}" onclick="pick('${q.id}',this)">${o.v===src.other && (responses[q.from+'_otro']||'').trim() ? escHtml(responses[q.from+'_otro'].trim()) : o.t}</div>`).join('');
 }
+function escHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function otroInput(id){ Object.values(QMAP).filter(x=>x.type==='principal' && x.from===id).forEach(renderPrincipal); }
 function imputarPrincipales(){
   Object.values(QMAP).filter(q=>q.type==='principal').forEach(q=>{
     const src = QMAP[q.from], excl = src.exclusive || [];
@@ -1000,10 +1009,12 @@ function answered(q){
     case 'grid': case 'pares': return q.rows.every(r=>!!responses[q.id+'_'+r.v]);
     case 'counts': return cntSum(q) > 0;
     case 'text': case 'textarea': return typeof v==='string' && v.trim()!=='';
+    case 'email': return typeof v==='string' && MAIL_OK(v);
     case 'number': return typeof v==='number' && v>=(q.min??0) && v<=(q.max??Infinity);
     default: return v!==undefined && v!==null && v!=='';
   }
 }
+const MAIL_OK = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 function countsError(q){
   const t = cntTarget(q), s = cntSum(q);
   if (!t) return '';
@@ -1015,7 +1026,8 @@ function validateSection(sid){
   const sec = SECTIONS.find(s=>s.id===sid);
   let valid = true, first = null;
   sec.qs.forEach(q=>{
-    if (q.type==='info' || q.req===false || !isVisible(q)) return;
+    if (q.type==='info' || !isVisible(q)) return;
+    if (q.req===false && !(q.type==='email' && (responses[q.id]||'')!=='')) return;   // opcional: solo se valida si se escribió un mail
     const b = document.getElementById('qb-'+q.id), e = b.querySelector('.q-error');
     e.textContent = e.dataset.def;
     let bad = !answered(q);
