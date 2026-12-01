@@ -202,6 +202,8 @@ textarea.text-input{min-height:100px;resize:vertical;line-height:1.5}
 .cupon .cupon-vence{font-size:13px;color:var(--tinta-60);margin-bottom:14px}
 .cupon ol{text-align:left;font-size:13px;color:var(--tinta);line-height:1.55;padding-left:20px;margin:0}
 .cupon ol li{margin-bottom:4px}
+.cupon .cupon-wa{display:block;background:#1F7A45;color:#fff;text-decoration:none;font-weight:500;font-size:14px;border-radius:10px;padding:11px 12px;margin:0 0 14px}
+.cupon .cupon-wa:active{opacity:.85}
 .thanks-ola-meta{font-family:var(--sans);font-weight:400;font-size:9.5px;color:var(--tinta-60);letter-spacing:.18em;text-transform:uppercase;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .btn-dark{width:100%;padding:13px;border-radius:var(--radius);background:var(--carbon);border:none;color:var(--crema);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer}
 .ok-msg{font-size:11px;color:var(--oliva);margin-top:8px;display:none;letter-spacing:.04em}
@@ -1119,6 +1121,8 @@ async function finishSurvey(){
 // Beneficio por completar: hogares, 20% de descuento (tope $3.000); empresas y «los dos», un bidón extra de regalo.
 // El código lleva el código de cliente de la encuesta, así Campo Jalean lo cruza con su planilla de envío. Vence a los 15 días.
 const CUPON_DIAS = 15;
+// WhatsApp de Campo Jalean para el botón del cupón (solo números, con 549). Vacío: WhatsApp abre la lista de chats para elegir.
+const CJ_WHATSAPP = '';
 function cuponDe(r){
   const emp = r.p1==='empresa' || r.p1==='ambos';
   const cel = CEL_NORM(r.id_cel || r.e_id_cel);
@@ -1134,10 +1138,10 @@ function cuponHTML(c){
     <div class="cupon-ben">${c.ben}</div>
     <div class="cupon-cod">${c.codigo}</div>
     <div class="cupon-vence">Válido hasta el ${c.vence}</div>
+    <a class="cupon-wa" target="_blank" rel="noopener" href="https://wa.me/${CJ_WHATSAPP}?text=${encodeURIComponent('¡Hola! Completé la encuesta de Agua Campo Jalean. Mi código de beneficio es ' + c.codigo + ' (válido hasta el ' + c.vence + ').')}">Mandar mi código al WhatsApp de Campo Jalean</a>
     <ol>
-      <li><b>Sacale una captura</b> a esta pantalla.</li>
-      <li>En tu próxima compra, <b>mostrásela al repartidor</b>.</li>
-      <li>Si no podés mostrársela, mandá la captura al WhatsApp de Campo Jalean.</li>
+      <li><b>Mandá tu código</b> al WhatsApp de Campo Jalean con el botón, o <b>sacale una captura</b> a esta pantalla.</li>
+      <li>En tu próxima compra, <b>mostrale el código al repartidor</b>.</li>
     </ol>`;
 }
 function renderCupon(c){ const b = document.getElementById('cupon-box'); if (b) b.innerHTML = cuponHTML(c); }
