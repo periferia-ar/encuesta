@@ -636,10 +636,9 @@ const SECTIONS = [
   { id:'p27', type:'chips', label:'¿Hasta qué distancia irías a recargar?', showIf:RECARGA, opts:[O('1_15','Entre 1 y 15 cuadras'),O('15_30','Entre 15 y 30 cuadras'),O('30','Más de 30 cuadras')] },
 ]},
 
-{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
+{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
   { id:'p30', type:'multichips', max:2, shuffle:true, pin:'Para conversar con ustedes: ¿qué mejoras son posibles y conviene preguntar?', label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
   { id:'p31', type:'cards', label:'Desde que sos cliente, ¿le recomendaste Campo Jalean a alguien?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
-  { id:'mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail de contacto. El código del beneficio se muestra en la pantalla final.', label:'¿Cuál es tu mail?', note:'Es opcional. Lo usamos solo si hace falta contactarte por tu beneficio.', ph:'nombre@ejemplo.com' },
 ]},
 
 // ---------------- EMPRESAS ----------------
@@ -652,10 +651,9 @@ const SECTIONS = [
   { id:'e4', type:'chips', label:'¿Quién decide la compra del agua?', opts:[O('yo','Yo (dueño/a o titular)'),O('admin','Encargado/a o administración'),O('varios','Se decide entre varios'),O('otra','Otra persona')] },
   { id:'e5', type:'chips', label:'¿Cómo compran el agua?', opts:[O('fija','Con una entrega fija acordada'),O('pedido','Pedimos cuando hace falta')] },
 ]},
-{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Tres preguntas más y terminás.', qs:[
+{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
   { id:'e6', type:'cards', label:'Desde que son clientes, ¿recomendaste Campo Jalean a otra empresa o a un colega?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
   { id:'e7', type:'multichips', max:2, shuffle:true, label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
-  { id:'e_mail', type:'email', req:false, pvNote:'Nuevo (1/12): mail de contacto. El código del beneficio se muestra en la pantalla final.', label:'¿Cuál es tu mail?', note:'Es opcional. Lo usamos solo si hace falta contactarte por tu beneficio.', ph:'nombre@ejemplo.com' },
 ]},
 ];
 
