@@ -373,7 +373,7 @@ html,body{font-size:17px}
       <div class="welcome-meta-item"><div class="val">Confidencial</div><div class="lbl">respuestas</div></div>
       <div class="welcome-meta-item"><div class="val">Clientes</div><div class="lbl">Campo Jalean</div></div>
     </div>
-    <div class="welcome-sorteo">🎁 Al completarla tenés un <b>beneficio en tu próxima compra</b> de Campo Jalean.<br><br>Respondela si sos <b>quien compra el agua</b> en tu casa o empresa. Si no, pasale el link a esa persona.<br><br>🔒 Tu link es personal y tus respuestas, confidenciales: Campo Jalean solo ve resultados generales.</div>
+    <div class="welcome-sorteo">🎁 Al completarla tenés un <b>beneficio en tu próxima compra</b> de Campo Jalean.<br><br>Respondela si sos <b>quien compra el agua</b> en tu casa o empresa. Si no, pasale el link a esa persona.<br><br><span id="welcome-priv">🔒 Tu link es personal y tus respuestas, confidenciales: Campo Jalean solo ve resultados generales.</span></div>
     <button class="btn-start" onclick="startSurvey()">Empezar encuesta</button>
     <p class="privacy-note">Hecha por Periferia Consultora · Participar es voluntario</p>
   </div>
@@ -502,6 +502,7 @@ const HONEYPOT = `<div style="position:absolute;left:-9999px;top:auto;width:1px;
 const DEPTO      = r => r.p7 === 'depto';
 const OTRA_MARCA = r => ['antes','vez'].includes(r.p17);
 const RECARGA    = r => ['si','tal_vez'].includes(r.p25);
+const SIN_COD    = r => !r.cod_ok && !r.prueba;   // abrió la encuesta sin código personal válido
 
 // Escalas y listas compartidas
 const SERVICIO = [O('1','Malo'),O('2','Regular'),O('3','Bueno'),O('4','Muy bueno')];   // escala cargada hacia arriba: discrimina mejor entre clientes conformes
@@ -562,6 +563,11 @@ const SECTIONS = [
     O('mascotas','Para las mascotas'), O('deporte','Para llevar al hacer deporte o actividad física'), O('otro','Otro uso') ] },
   { id:'p9', type:'chips', label:'¿Cuántos bidones reciben por mes, más o menos?', note:'Contá todos, de 20 y de 12 litros.', opts:[O('1','1'),O('2','2'),O('3_4','3 o 4'),O('5_8','5 a 8'),O('9','Más de 8')] },
   { id:'p10', type:'chips', label:'¿Qué bidones usan?', opts:[O('20','De 20 litros'),O('12','De 12 litros'),O('ambos','De los dos')] },
+  { id:'v1', type:'cards', pvNote:'Nuevo (1/12): estilo de vida, a pedido de Campo Jalean.', label:'¿Dónde pasás la mayor parte del día?', opts:[
+    O('casa','En casa'), O('fijo','En un lugar fijo de trabajo o estudio'), O('movimiento','En movimiento','Manejando, en la calle, visitando clientes'), O('repartido','Repartido entre casa y afuera') ] },
+  { id:'v2', type:'chips', pvNote:'Nuevo (1/12).', label:'Cuando salís, ¿llevás agua?', opts:[O('siempre','Siempre, en botella o termo propio'),O('aveces','A veces'),O('compro','No, compro en el camino'),O('no','No, no llevo')] },
+  { id:'v3', type:'cards', pvNote:'Nuevo (1/12): relación con el agua («deseos de tomar agua»).', label:'¿Cuál se parece más a vos?', opts:[
+    O('sed','Tomo agua solo cuando tengo sed'), O('todo_dia','Trato de tomar agua durante todo el día'), O('poca','Tomo poca agua, prefiero otras bebidas') ] },
 ]},
 
 { id:'sD', tag:'D', path:'hog', title:'Campo Jalean y vos', sub:'Cómo llegaste a la marca.', qs:[
@@ -636,9 +642,11 @@ const SECTIONS = [
   { id:'p27', type:'chips', label:'¿Hasta qué distancia irías a recargar?', showIf:RECARGA, opts:[O('1_15','Entre 1 y 15 cuadras'),O('15_30','Entre 15 y 30 cuadras'),O('30','Más de 30 cuadras')] },
 ]},
 
-{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
+{ id:'sI', tag:'I', path:'hog', title:'Para cerrar', sub:'Últimas preguntas y terminás.', qs:[
   { id:'p30', type:'multichips', max:2, shuffle:true, pin:'Para conversar con ustedes: ¿qué mejoras son posibles y conviene preguntar?', label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
   { id:'p31', type:'cards', label:'Desde que sos cliente, ¿le recomendaste Campo Jalean a alguien?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
+  { id:'id_nombre', type:'text', showIf:SIN_COD, pvNote:'Nuevo (1/12): solo si la encuesta se abrió sin código personal (QR del repartidor o link reenviado).', label:'Para darte tu beneficio: ¿cuál es el nombre y apellido del titular de la cuenta en Campo Jalean?', note:'Campo Jalean no ve tus respuestas: solo sabe que completaste la encuesta.', ph:'Nombre y apellido' },
+  { id:'id_cel', type:'tel', showIf:SIN_COD, label:'¿Y tu número de celular?', note:'Con característica, sin el 0 ni el 15. Ejemplo: 380 4616332.', ph:'380 4616332' },
 ]},
 
 // ---------------- EMPRESAS ----------------
@@ -651,9 +659,11 @@ const SECTIONS = [
   { id:'e4', type:'chips', label:'¿Quién decide la compra del agua?', opts:[O('yo','Yo (dueño/a o titular)'),O('admin','Encargado/a o administración'),O('varios','Se decide entre varios'),O('otra','Otra persona')] },
   { id:'e5', type:'chips', label:'¿Cómo compran el agua?', opts:[O('fija','Con una entrega fija acordada'),O('pedido','Pedimos cuando hace falta')] },
 ]},
-{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Dos preguntas más y terminás.', qs:[
+{ id:'sX2', tag:'Emp 2', path:'emp', title:'Para cerrar', sub:'Últimas preguntas y terminás.', qs:[
   { id:'e6', type:'cards', label:'Desde que son clientes, ¿recomendaste Campo Jalean a otra empresa o a un colega?', opts:[O('si_cliente','Sí, y se hizo cliente'),O('si_nosabe','Sí, pero no sé si se hizo cliente'),O('si_no','Sí, pero no se hizo cliente'),O('no','No, a nadie todavía')] },
   { id:'e7', type:'multichips', max:2, shuffle:true, label:'¿Qué mejorarías del servicio? Elegí <b>hasta 2</b>.', exclusive:['nada'], other:'otro', opts:MEJORAS },
+  { id:'e_id_nombre', type:'text', showIf:SIN_COD, pvNote:'Nuevo (1/12): solo si la encuesta se abrió sin código personal (QR del repartidor o link reenviado).', label:'Para darte tu beneficio: ¿cuál es el nombre y apellido del titular de la cuenta en Campo Jalean?', note:'Campo Jalean no ve tus respuestas: solo sabe que completaste la encuesta.', ph:'Nombre y apellido' },
+  { id:'e_id_cel', type:'tel', showIf:SIN_COD, label:'¿Y tu número de celular?', note:'Con característica, sin el 0 ni el 15. Ejemplo: 380 4616332.', ph:'380 4616332' },
 ]},
 ];
 
@@ -663,6 +673,7 @@ const PV_COND = {
   p7a:'Vive en departamento', p7b:'Vive en departamento, no en planta baja',
   p17a:'Usa o usó otra marca', p17b:'Usa o usó otra marca',
   p24:'Conoce el bidón de 12 L y no lo usa',
+  id_nombre:'Abrió la encuesta sin código personal', id_cel:'Abrió la encuesta sin código personal', e_id_nombre:'Abrió la encuesta sin código personal', e_id_cel:'Abrió la encuesta sin código personal',
   p26:'Le interesa la recarga (sí o tal vez)', p27:'Le interesa la recarga (sí o tal vez)', p25b:'Le interesa la recarga (sí o tal vez)',
 };
 const PV_PATH = { hog:'Bloque para hogares (p1 = casa o los dos)', emp:'Módulo de empresas (p1 = empresa)' };
@@ -730,6 +741,9 @@ function renderQ(q){
       body = `<input type="text" inputmode="numeric" maxlength="3" class="text-input" style="max-width:150px" placeholder="${q.ph||''}" oninput="setNum('${q.id}',this)"> <span style="font-size:13px;color:var(--tinta-60);margin-left:6px">años</span>`; break;
     case 'text':
       body = `<input type="text" class="text-input" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value)">`; break;
+    case 'tel':
+      err = 'Escribí el celular con característica, sin el 0 ni el 15 (10 números).';
+      body = `<input type="tel" inputmode="tel" autocomplete="tel" class="text-input" style="max-width:220px" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value)">`; break;
     case 'email':
       err = 'Revisá el mail: parece que está mal escrito.';
       body = `<input type="email" inputmode="email" autocomplete="email" class="text-input" placeholder="${q.ph||''}" oninput="setVal('${q.id}',this.value.trim())">`; break;
@@ -905,6 +919,7 @@ function init(){
   document.getElementById('thanks-meta').textContent = 'Periferia · Encuesta a clientes';
   document.getElementById('logo-click').addEventListener('dblclick', openAdminPrompt);
   if (COD) document.getElementById('case-display').textContent = COD;
+  if (!COD && !PREVIEW){ const w = document.getElementById('welcome-priv'); if (w) w.textContent = '🔒 Tus respuestas son confidenciales: Campo Jalean solo ve resultados generales.'; }
   if (PREVIEW){ previewInit(); return; }
   if (CUOTA_CERRADA){ showOnly('closed'); document.getElementById('progress-bar-wrap').style.display='none'; return; }
 }
@@ -1011,10 +1026,14 @@ function answered(q){
     case 'counts': return cntSum(q) > 0;
     case 'text': case 'textarea': return typeof v==='string' && v.trim()!=='';
     case 'email': return typeof v==='string' && MAIL_OK(v);
+    case 'tel': return typeof v==='string' && CEL_OK(v);
     case 'number': return typeof v==='number' && v>=(q.min??0) && v<=(q.max??Infinity);
     default: return v!==undefined && v!==null && v!=='';
   }
 }
+// celular argentino: 10 números con característica; se aceptan +54, 9 y 0 adelante
+const CEL_NORM = v => { let d = String(v||'').replace(/\D/g,''); if (d.length===13 && d.startsWith('549')) d = d.slice(3); else if (d.length===12 && d.startsWith('54')) d = d.slice(2); else if (d.length===11 && d.startsWith('0')) d = d.slice(1); return d; };
+const CEL_OK = v => /^[1-9]\d{9}$/.test(CEL_NORM(v));
 const MAIL_OK = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 function countsError(q){
   const t = cntTarget(q), s = cntSum(q);
@@ -1097,7 +1116,8 @@ async function finishSurvey(){
 const CUPON_DIAS = 15;
 function cuponDe(r){
   const emp = r.p1==='empresa' || r.p1==='ambos';
-  const base = r.prueba ? 'PRUEBA' : (r.cod_ok ? r.cod : String(r.uuid||'').replace(/-/g,'').slice(0,8).toUpperCase());
+  const cel = CEL_NORM(r.id_cel || r.e_id_cel);
+  const base = r.prueba ? 'PRUEBA' : (r.cod_ok ? r.cod : (CEL_OK(cel) ? cel : String(r.uuid||'').replace(/-/g,'').slice(0,8).toUpperCase()));
   const v = new Date(Date.now() + CUPON_DIAS*864e5);
   const pad = n => String(n).padStart(2,'0');
   return { emp, codigo:(emp ? 'BIDONEXTRA-' : 'DESCUENTO20-') + base,
