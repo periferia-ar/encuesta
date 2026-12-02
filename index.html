@@ -506,6 +506,7 @@ function huella(){
 const HONEYPOT = `<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label>Sitio web<input type="text" tabindex="-1" autocomplete="off" oninput="responses.hp=this.value"></label></div>`;
 
 // Filtros de ruteo
+const HOGAR      = r => ['hogar','ambos'].includes(r.p1);
 const DEPTO      = r => r.p7 === 'depto';
 const OTRA_MARCA = r => ['antes','vez'].includes(r.p17);
 const RECARGA    = r => ['si','tal_vez'].includes(r.p25);
@@ -543,6 +544,8 @@ const SECTIONS = [
 { id:'s0', tag:'0', title:'Para empezar', sub:'Una primera pregunta para mostrarte las preguntas que te corresponden.', qs:[
   { id:'p1', type:'cards', label:'¿Dónde recibís el agua Campo Jalean?', opts:[
     O('hogar','En mi casa'), O('empresa','En una empresa, comercio u oficina'), O('ambos','En los dos lugares','Respondé pensando en tu casa') ] },
+  { id:'p1b', type:'cards', showIf:HOGAR, pvNote:'Nuevo (2/12): a pedido de Campo Jalean. Las empresas usan siempre el módulo, por eso no se les pregunta.', label:'En tu casa, ¿cómo recibís el agua?', note:'El módulo de bidones es el servicio que incluye el dispenser y los bidones, con el dispenser en alquiler o bonificado.', opts:[
+    O('sueltos','Bidones sueltos','Pedís los bidones que necesitás'), O('modulo','Módulo de bidones','Dispenser y bidones incluidos'), O('nose','No sé') ] },
 ]},
 
 // ---------------- HOGARES ----------------
@@ -570,11 +573,13 @@ const SECTIONS = [
     O('mascotas','Para las mascotas'), O('deporte','Para llevar al hacer deporte o actividad física'), O('otro','Otro uso') ] },
   { id:'p9', type:'chips', label:'¿Cuántos bidones reciben por mes, más o menos?', note:'Contá todos, de 20 y de 12 litros.', opts:[O('1','1'),O('2','2'),O('3_4','3 o 4'),O('5_8','5 a 8'),O('9','Más de 8')] },
   { id:'p10', type:'chips', label:'¿Qué bidones usan?', opts:[O('20','De 20 litros'),O('12','De 12 litros'),O('ambos','De los dos')] },
-  { id:'v1', type:'cards', pvNote:'Nuevo (1/12): estilo de vida, a pedido de Campo Jalean.', label:'¿Dónde pasás la mayor parte del día?', opts:[
-    O('casa','En casa'), O('fijo','En un lugar fijo de trabajo o estudio'), O('movimiento','En movimiento','Manejando, en la calle, visitando clientes'), O('repartido','Repartido entre casa y afuera') ] },
-  { id:'v2', type:'chips', pvNote:'Nuevo (1/12).', label:'Cuando salís, ¿llevás agua?', opts:[O('siempre','Siempre, en botella o termo propio'),O('aveces','A veces'),O('compro','No, compro en el camino'),O('no','No, no llevo')] },
-  { id:'v3', type:'cards', pvNote:'Nuevo (1/12): relación con el agua («deseos de tomar agua»).', label:'¿Cuál se parece más a vos?', opts:[
-    O('sed','Tomo agua solo cuando tengo sed'), O('todo_dia','Trato de tomar agua durante todo el día'), O('poca','Tomo poca agua, prefiero otras bebidas') ] },
+  { id:'v2', type:'chips', pvNote:'Nuevo (1/12): estilo de vida.', label:'Cuando salís, ¿llevás agua?', opts:[O('siempre','Siempre, en botella o termo propio'),O('aveces','A veces'),O('compro','No, compro en el camino'),O('no','No, no llevo')] },
+  { id:'v3', type:'multichips', max:3, shuffle:true, exclusive:['ninguno'], other:'otro', otherPh:'¿Cuál?', pvNote:'Cambio (2/12): beneficios percibidos de hidratarse, lista armada a partir de otras encuestas y estudios.', label:'¿Cuáles son los principales beneficios que le encontrás a tomar agua y mantenerte hidratado? Elegí <b>hasta 3</b>.', opts:[
+    O('calor','Aguantar mejor el calor y no deshidratarme'), O('energia','Tener más energía y menos cansancio'), O('concentracion','Concentrarme mejor y tener la cabeza más despejada'),
+    O('cabeza','Evitar dolores de cabeza'), O('digestion','Ir mejor al baño y ayudar a la digestión'), O('rinones','Cuidar los riñones y evitar las piedras (cálculos)'),
+    O('peso','Cuidar el peso'), O('piel','Tener la piel más sana'), O('deporte','Rendir mejor y recuperarme cuando hago deporte o actividad física'),
+    O('sin_azucar','Tomar algo sin azúcar ni calorías en vez de gaseosas o jugos'), O('limpiar','«Limpiar» el cuerpo y eliminar toxinas'),
+    O('otro','Otro'), O('ninguno','Ninguno en particular') ] },
 ]},
 
 { id:'sD', tag:'D', path:'hog', title:'Campo Jalean y vos', sub:'Cómo llegaste a la marca.', qs:[
@@ -680,6 +685,7 @@ const PV_COND = {
   p7a:'Vive en departamento', p7b:'Vive en departamento, no en planta baja',
   p17a:'Usa o usó otra marca', p17b:'Usa o usó otra marca',
   p24:'Conoce el bidón de 12 L y no lo usa',
+  p1b:'Recibe el agua en su casa o en los dos lugares',
   id_nombre:'Abrió la encuesta sin código personal', id_cel:'Abrió la encuesta sin código personal', e_id_nombre:'Abrió la encuesta sin código personal', e_id_cel:'Abrió la encuesta sin código personal',
   p26:'Le interesa la recarga (sí o tal vez)', p27:'Le interesa la recarga (sí o tal vez)', p25b:'Le interesa la recarga (sí o tal vez)',
 };
