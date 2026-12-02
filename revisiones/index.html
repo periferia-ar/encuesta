@@ -508,7 +508,7 @@ const RECARGA    = r => ['si','tal_vez'].includes(r.p25);
 const SIN_COD    = r => !r.cod_ok && !r.prueba;   // abrió la encuesta sin código personal válido
 
 // Escalas y listas compartidas
-const SERVICIO = [O('1','Malo'),O('2','Regular'),O('3','Bueno'),O('4','Muy bueno')];   // escala cargada hacia arriba: discrimina mejor entre clientes conformes
+const SERVICIO = [O('1','Malo'),O('2','Regular'),O('3','Bueno'),O('4','Muy bueno'),O('nu','No lo usé')];   // escala cargada hacia arriba: discrimina mejor entre clientes conformes
 const ATRIBUTOS = [
   O('sabor','El sabor'), O('vertiente','Que sea agua de vertiente'), O('pureza','La pureza'), O('salud','Que es saludable'),
   O('reparto','El servicio de reparto'), O('trato','El trato'), O('precio','El precio'), O('riojana','Que sea riojana'), O('deporte','Ideal para hidratarse al hacer deporte') ];
@@ -578,6 +578,7 @@ const SECTIONS = [
 ]},
 
 { id:'sD', tag:'D', path:'hog', title:'Campo Jalean y vos', sub:'Cómo llegaste a la marca.', qs:[
+  { id:'ant', type:'chips', pvNote:'Nuevo (2/12): antigüedad aproximada como cliente.', label:'¿Hace cuánto sos cliente de Campo Jalean, más o menos?', opts:[O('m1','Menos de 1 año'), O('1_2','De 1 a 2 años'), O('3_5','De 3 a 5 años'), O('6_10','De 6 a 10 años'), O('10','Más de 10 años')] },
   { id:'p16', type:'cards', pin:'Para revisar con ustedes: ¿hay otras formas por las que llegan los clientes que no estén en la lista?', label:'¿Cómo conociste Campo Jalean?', other:'otro', opts:[
     O('puerta','El repartidor pasó por mi casa'), O('recom_empresa','Me la recomendó alguien de Campo Jalean'), O('recom_otra','Me la recomendó otra persona'), O('busque','La busqué yo'),
     O('redes','Por redes sociales'), O('evento','En un evento o stand'), O('otro','De otra forma','Especificá') ] },
@@ -618,7 +619,7 @@ const SECTIONS = [
     O('olor','Olor o sabor raro'), O('sucio','Suciedad, manchas o marcas'), O('precinto','Sin precinto o con la tapa floja'),
     O('gastado','Bidón muy viejo o gastado'), O('perdida','Pérdidas o fisuras'), O('origen','Me pregunté de dónde venía o quién lo usó antes'),
     O('nada','Nada de esto'), O('otro','Otra cosa') ] },
-  { id:'p23', type:'chips', label:'¿Conocés el bidón de 12 litros de Campo Jalean?', opts:[O('no','No'),O('si_no','Sí, pero no lo uso'),O('si_uso','Sí, lo uso')] },
+  { id:'p23', type:'chips', showIf:r=>!['12','ambos'].includes(r.p10), pvNote:'Cambio (2/12): no se pregunta a quien ya usa el de 12 L (se guarda «Sí, lo uso»).', label:'¿Conocés el bidón de 12 litros de Campo Jalean?', opts:[O('no','No'),O('si_no','Sí, pero no lo uso'),O('si_uso','Sí, lo uso')] },
   { id:'p24', type:'chips', label:'¿Por qué no lo usás?', showIf:r=>r.p23==='si_no', other:'otro', opts:[O('prefiero20','Prefiero el de 20 litros'),O('precio','Por el precio'),O('nosabia','No sabía que podía pedirlo'),O('otro','Otro motivo')] },
 ]},
 
@@ -658,6 +659,7 @@ const SECTIONS = [
 
 // ---------------- EMPRESAS ----------------
 { id:'sX1', tag:'Emp 1', path:'emp', title:'Tu empresa', sub:'Algunos datos sobre el lugar donde reciben el agua.', qs:[
+  { id:'e_ant', type:'chips', pvNote:'Nuevo (2/12): antigüedad aproximada como cliente.', label:'¿Hace cuánto son clientes de Campo Jalean, más o menos?', opts:[O('m1','Menos de 1 año'), O('1_2','De 1 a 2 años'), O('3_5','De 3 a 5 años'), O('6_10','De 6 a 10 años'), O('10','Más de 10 años')] },
   { id:'e1', type:'cards', label:'¿A qué se dedica la empresa o el lugar?', other:'otro', opts:[
     O('comercio','Comercio'), O('oficina','Oficina o estudio profesional'), O('salud','Salud','Consultorio, clínica, laboratorio'), O('educacion','Educación'),
     O('gastro','Gastronomía'), O('industria','Industria o taller'), O('otro','Otro rubro','Especificá') ] },
@@ -680,6 +682,7 @@ const PV_COND = {
   p7a:'Vive en departamento', p7b:'Vive en departamento, no en planta baja',
   p17a:'Usa o usó otra marca', p17b:'Usa o usó otra marca',
   p24:'Conoce el bidón de 12 L y no lo usa',
+  p23:'No usa bidones de 12 L (si los usa, se guarda «Sí, lo uso»)',
   p1b:'Recibe el agua en su casa o en los dos lugares',
   id_nombre:'Abrió la encuesta sin código personal', id_cel:'Abrió la encuesta sin código personal', e_id_nombre:'Abrió la encuesta sin código personal', e_id_cel:'Abrió la encuesta sin código personal',
   p26:'Le interesa la recarga (sí o tal vez)', p27:'Le interesa la recarga (sí o tal vez)', p25b:'Le interesa la recarga (sí o tal vez)',
@@ -1083,6 +1086,7 @@ async function finishSurvey(){
       }
     });
     imputarPrincipales();
+    if (['12','ambos'].includes(responses.p10)) responses.p23 = 'si_uso';   // ya usa el de 12 L: no se le pregunta
     // conteos: las filas en cero se guardan como 0
     Object.values(QMAP).filter(q=>q.type==='counts' && responses[q.matchWith]!==undefined).forEach(q=>q.rows.forEach(r=>{ const k=q.id+'_'+r.v; responses[k] = Number(responses[k])||0; }));
     // pares opuestos: valor crudo (1 = frase de la izquierda, 5 = frase de la derecha) y recodificado (_r: 5 = polo favorable)
