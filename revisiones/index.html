@@ -560,11 +560,11 @@ const SECTIONS = [
 ]},
 
 { id:'sB', tag:'B', path:'hog', title:'Tu consumo de agua', sub:'Por qué y cómo usan el agua envasada en tu casa.', qs:[
-  { id:'p14', type:'multichips', label:'¿Por qué motivos empezaron a consumir agua envasada en tu casa?', note:'Podés marcar varios.', other:'otro', opts:[
+  { id:'p14', type:'multichips', pvNote:'Cambio (2/12): sale «Recomendación médica», queda dentro de «Por salud».', label:'¿Por qué motivos empezaron a consumir agua envasada en tu casa?', note:'Podés marcar varios.', other:'otro', opts:[
     O('desconfianza','Desconfianza del agua de la canilla'), O('sabor','Mejor sabor'), O('salud','Por salud'), O('sarro','El sarro o los residuos'),
-    O('cortes','Cortes de agua o baja presión'), O('medico','Recomendación médica'), O('costumbre','Por costumbre'), O('otro','Otro motivo') ] },
-  { id:'p11', type:'multichips', label:'¿Para qué consumen el agua Campo Jalean?', note:'Podés marcar varias.', other:'otro', opts:[
-    O('tomar','Para tomar'), O('cocinar','Para cocinar'), O('mate','Para el mate o infusiones'), O('bebes','Para bebés (mamaderas, comidas)'),
+    O('cortes','Cortes de agua o baja presión'), O('costumbre','Por costumbre'), O('otro','Otro motivo') ] },
+  { id:'p11', type:'multichips', pvNote:'Cambio (2/12): «consumen» pasa a «usan» y «Para tomar» a «Para tomar en casa».', label:'¿Para qué usan el agua Campo Jalean?', note:'Podés marcar varias.', other:'otro', opts:[
+    O('tomar','Para tomar en casa'), O('cocinar','Para cocinar'), O('mate','Para el mate o infusiones'), O('bebes','Para bebés (mamaderas, comidas)'),
     O('mascotas','Para las mascotas'), O('deporte','Para llevar al hacer deporte o actividad física'), O('otro','Otro uso') ] },
   { id:'p9', type:'chips', label:'¿Cuántos bidones reciben por mes, más o menos?', note:'Contá todos, de 20 y de 12 litros.', opts:[O('1','1'),O('2','2'),O('3_4','3 o 4'),O('5_8','5 a 8'),O('9','Más de 8')] },
   { id:'p10', type:'chips', label:'¿Qué bidones usan?', opts:[O('20','De 20 litros'),O('12','De 12 litros'),O('ambos','De los dos')] },
