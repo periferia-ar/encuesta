@@ -548,26 +548,26 @@ const SECTIONS = [
   { id:'p2', type:'number', min:18, max:100, ph:'Ej: 42', label:'¿Cuántos años tenés?', err:'Escribí tu edad en años (entre 18 y 100).' },
   { id:'p3', type:'chips', label:'¿Cuál es tu género?', opts:[O('mujer','Mujer'),O('varon','Varón'),O('otro','Otro')] },
   { id:'p4', type:'chips', label:'¿Cuántas personas viven en tu casa, contándote a vos?', opts:[O('1','1'),O('2','2'),O('3','3'),O('4','4'),O('5','5'),O('6','6 o más')] },
-  { id:'p5', type:'counts', matchWith:'p4', label:'¿Cuántas de esas personas hay en cada edad? Contate vos también.', note:'Tocá + o − en cada fila. El total tiene que coincidir con la pregunta anterior.',
+  { id:'p5', type:'counts', matchWith:'p4', showIf:r=>r.p4!=='1', pvNote:'Cambio (4/12): si vive sola una persona no se pregunta; se completa con la edad de p2.', label:'¿Cuántas de esas personas hay en cada edad? Contate vos también.', note:'Tocá + o − en cada fila. El total tiene que coincidir con la pregunta anterior.',
     rows:[O('m12','Menos de 12 años'),O('12_17','12 a 17 años'),O('18_29','18 a 29 años'),O('30_44','30 a 44 años'),O('45_59','45 a 59 años'),O('60_74','60 a 74 años'),O('75','75 años o más')] },
   { id:'p6', type:'cards', label:'¿Cuál es el máximo nivel de estudios que completó el <b>principal sostén</b> del hogar?', note:'Principal sostén: la persona que aporta el mayor ingreso de la casa (podés ser vos).', opts:[
     O('prim_inc','Primario incompleto o sin estudios'), O('prim','Primario completo'), O('sec_inc','Secundario incompleto'),
     O('sec','Secundario completo'), O('sup_inc','Terciario o universitario incompleto'), O('sup','Terciario o universitario completo o más') ] },
-  { id:'p7', type:'chips', label:'¿En qué tipo de vivienda viven?', other:'otro', opts:[O('casa','Casa'),O('depto','Departamento'),O('duplex','Dúplex o PH'),O('otro','Otro')] },
+  { id:'p7', type:'chips', label:'¿En qué tipo de vivienda <span class="pl" data-p="viven" data-s="vivís">viven</span>?', other:'otro', opts:[O('casa','Casa'),O('depto','Departamento'),O('duplex','Dúplex o PH'),O('otro','Otro')] },
   { id:'p7a', type:'chips', label:'¿En qué piso está el departamento?', showIf:DEPTO, opts:[O('pb','Planta baja'),O('1_2','1.º o 2.º'),O('3_5','3.º a 5.º'),O('6','6.º o más')] },
   { id:'p7b', type:'chips', label:'¿El edificio tiene ascensor?', showIf:r=>DEPTO(r) && r.p7a && r.p7a!=='pb', opts:[O('si','Sí'),O('no','No')] },
   { id:'p8', type:'chips', label:'¿Qué cobertura de salud tenés?', opts:[O('os','Obra social (incluye PAMI)'),O('prepaga','Prepaga'),O('ninguna','Ninguna')] },
 ]},
 
 { id:'sB', tag:'B', path:'hog', title:'Tu consumo de agua', sub:'Por qué y cómo usan el agua envasada en tu casa.', qs:[
-  { id:'p14', type:'multichips', pvNote:'Cambio (2/12): sale «Recomendación médica», queda dentro de «Por salud».', label:'¿Por qué motivos empezaron a consumir agua envasada en tu casa?', note:'Podés marcar varios.', other:'otro', opts:[
+  { id:'p14', type:'multichips', pvNote:'Cambio (2/12): sale «Recomendación médica», queda dentro de «Por salud».', label:'¿Por qué motivos <span class="pl" data-p="empezaron" data-s="empezaste">empezaron</span> a consumir agua envasada en tu casa?', note:'Podés marcar varios.', other:'otro', opts:[
     O('desconfianza','Desconfianza del agua de la canilla'), O('sabor','Mejor sabor'), O('salud','Por salud'), O('sarro','El sarro o los residuos'),
     O('cortes','Cortes de agua o baja presión'), O('costumbre','Por costumbre'), O('otro','Otro motivo') ] },
-  { id:'p11', type:'multichips', pvNote:'Cambio (2/12): «consumen» pasa a «usan» y «Para tomar» a «Para tomar en casa».', label:'¿Para qué usan el agua Campo Jalean?', note:'Podés marcar varias.', other:'otro', opts:[
+  { id:'p11', type:'multichips', pvNote:'Cambio (2/12): «consumen» pasa a «usan» y «Para tomar» a «Para tomar en casa».', label:'¿Para qué <span class="pl" data-p="usan" data-s="usás">usan</span> el agua Campo Jalean?', note:'Podés marcar varias.', other:'otro', opts:[
     O('tomar','Para tomar en casa'), O('cocinar','Para cocinar'), O('mate','Para el mate o infusiones'), O('bebes','Para bebés (mamaderas, comidas)'),
     O('mascotas','Para las mascotas'), O('deporte','Para llevar al hacer deporte o actividad física'), O('otro','Otro uso') ] },
-  { id:'p9', type:'chips', label:'¿Cuántos bidones reciben por mes, más o menos?', note:'Contá todos, de 20 y de 12 litros.', opts:[O('1','1'),O('2','2'),O('3_4','3 o 4'),O('5_8','5 a 8'),O('9','Más de 8')] },
-  { id:'p10', type:'chips', label:'¿Qué bidones usan?', opts:[O('20','De 20 litros'),O('12','De 12 litros'),O('ambos','De los dos')] },
+  { id:'p9', type:'chips', label:'¿Cuántos bidones <span class="pl" data-p="reciben" data-s="recibís">reciben</span> por mes, más o menos?', note:'Contá todos, de 20 y de 12 litros.', opts:[O('1','1'),O('2','2'),O('3_4','3 o 4'),O('5_8','5 a 8'),O('9','Más de 8')] },
+  { id:'p10', type:'chips', label:'¿Qué bidones <span class="pl" data-p="usan" data-s="usás">usan</span>?', opts:[O('20','De 20 litros'),O('12','De 12 litros'),O('ambos','De los dos')] },
   { id:'v2', type:'chips', pvNote:'Nuevo (1/12): estilo de vida.', label:'Cuando salís, ¿llevás agua?', opts:[O('siempre','Siempre, en botella o termo propio'),O('aveces','A veces'),O('compro','No, compro en el camino'),O('no','No, no llevo')] },
   { id:'v3', type:'multichips', max:3, shuffle:true, exclusive:['ninguno'], other:'otro', otherPh:'¿Cuál?', pvNote:'Cambio (2/12): beneficios percibidos de hidratarse, lista armada a partir de otras encuestas y estudios.', label:'¿Cuáles son los principales beneficios que le encontrás a tomar agua y mantenerte hidratado? Elegí <b>hasta 3</b>.', opts:[
     O('calor','Aguantar mejor el calor y no deshidratarme'), O('energia','Tener más energía y menos cansancio'), O('concentracion','Concentrarme mejor y tener la cabeza más despejada'),
@@ -897,8 +897,10 @@ function syncNotSame(srcId){
     }
   });
 }
+function updPlural(){ const s = responses.p4==='1'; document.querySelectorAll('.pl').forEach(e=>{ e.textContent = s ? e.dataset.s : e.dataset.p; }); }
 function afterChange(id){
   clearError('qb-'+id);
+  if (id==='p4') updPlural();
   const q = QMAP[id];
   if (q && q.other){
     const v = responses[id];
@@ -989,6 +991,7 @@ function goToScreen(id){
   secEnter = SECTION_SCREENS.includes(id) ? Date.now() : null;
   showOnly(id);
   currentScreen = id;
+  updPlural();
   if (PREVIEW){ const s = document.getElementById('pv-sel'); if (s) s.value = id; }
   window.scrollTo(0,0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
   if (Object.keys(QMAP).length) updateVisibility();
@@ -1087,6 +1090,10 @@ async function finishSurvey(){
     });
     imputarPrincipales();
     if (['12','ambos'].includes(responses.p10)) responses.p23 = 'si_uso';   // ya usa el de 12 L: no se le pregunta
+    if (responses.p4==='1' && responses.p2){   // vive sola una persona: p5 no se pregunta, se completa con su edad
+      const e = Number(responses.p2);
+      responses['p5_' + (e<30 ? '18_29' : e<45 ? '30_44' : e<60 ? '45_59' : e<75 ? '60_74' : '75')] = 1;
+    }
     // conteos: las filas en cero se guardan como 0
     Object.values(QMAP).filter(q=>q.type==='counts' && responses[q.matchWith]!==undefined).forEach(q=>q.rows.forEach(r=>{ const k=q.id+'_'+r.v; responses[k] = Number(responses[k])||0; }));
     // pares opuestos: valor crudo (1 = frase de la izquierda, 5 = frase de la derecha) y recodificado (_r: 5 = polo favorable)
