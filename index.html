@@ -553,15 +553,11 @@ const SECTIONS = [
   { id:'p2', type:'number', min:18, max:100, ph:'Ej: 42', label:'¿Cuántos años tenés?', err:'Escribí tu edad en años (entre 18 y 100).' },
   { id:'p3', type:'chips', label:'¿Cuál es tu género?', opts:[O('mujer','Mujer'),O('varon','Varón'),O('otro','Otro')] },
   { id:'p4', type:'chips', label:'¿Cuántas personas viven en tu casa, contándote a vos?', opts:[O('1','1'),O('2','2'),O('3','3'),O('4','4'),O('5','5'),O('6','6 o más')] },
-  { id:'p5', type:'counts', matchWith:'p4', showIf:r=>r.p4!=='1', pvNote:'Cambio (4/12): si vive sola una persona no se pregunta; se completa con la edad de p2.', label:'¿Cuántas de esas personas hay en cada edad? Contate vos también.', note:'Tocá + o − en cada fila. El total tiene que coincidir con la pregunta anterior.',
-    rows:[O('m12','Menos de 12 años'),O('12_17','12 a 17 años'),O('18_29','18 a 29 años'),O('30_44','30 a 44 años'),O('45_59','45 a 59 años'),O('60_74','60 a 74 años'),O('75','75 años o más')] },
-  { id:'p6', type:'cards', label:'¿Cuál es el máximo nivel de estudios que completó el <b>principal sostén</b> del hogar?', note:'Principal sostén: la persona que aporta el mayor ingreso de la casa (podés ser vos).', opts:[
-    O('prim_inc','Primario incompleto o sin estudios'), O('prim','Primario completo'), O('sec_inc','Secundario incompleto'),
-    O('sec','Secundario completo'), O('sup_inc','Terciario o universitario incompleto'), O('sup','Terciario o universitario completo o más') ] },
-  { id:'p7', type:'chips', label:'¿En qué tipo de vivienda <span class="pl" data-p="viven" data-s="vivís">viven</span>?', other:'otro', opts:[O('casa','Casa'),O('depto','Departamento'),O('duplex','Dúplex o PH'),O('otro','Otro')] },
-  { id:'p7a', type:'chips', label:'¿En qué piso está el departamento?', showIf:DEPTO, opts:[O('pb','Planta baja'),O('1_2','1.º o 2.º'),O('3_5','3.º a 5.º'),O('6','6.º o más')] },
-  { id:'p7b', type:'chips', label:'¿El edificio tiene ascensor?', showIf:r=>DEPTO(r) && r.p7a && r.p7a!=='pb', opts:[O('si','Sí'),O('no','No')] },
-  { id:'p8', type:'chips', label:'¿Qué cobertura de salud tenés?', opts:[O('os','Obra social (incluye PAMI)'),O('prepaga','Prepaga'),O('ninguna','Ninguna')] },
+  { id:'p5c', type:'multichips', showIf:r=>r.p4!=='1', pvNote:'Cambio (11/12): reemplaza el conteo por edades. Si vive sola una persona no se pregunta; se completa con la edad de p2.',
+    label:'¿Quiénes viven en tu casa? Marcá todos los que correspondan.', note:'Contate vos también.', check:r=>{
+      const e=Number(r.p2); if(!e) return ''; const g = e<65 ? 'adultos' : 'mayores';
+      return (r.p5c||[]).includes(g) ? '' : (g==='adultos' ? 'Marcá también «Adultos de 18 a 64» (te incluye a vos).' : 'Marcá también «Personas de 65 o más» (te incluye a vos).'); },
+    opts:[O('ninos','Niños menores de 12'),O('adol','Adolescentes de 12 a 17'),O('adultos','Adultos de 18 a 64'),O('mayores','Personas de 65 o más')] },
 ]},
 
 { id:'sB', tag:'B', path:'hog', title:'Tu consumo de agua', sub:'Por qué y cómo usan el agua envasada en tu casa.', qs:[
@@ -684,7 +680,7 @@ const SECTIONS = [
 // Vista previa: condición de cada pregunta condicional y de cada bloque
 const PV_COND = {
   p19p:'Marcó más de una palabra (si marcó una, se imputa)',
-  p7a:'Vive en departamento', p7b:'Vive en departamento, no en planta baja',
+
   p17a:'Usa o usó otra marca', p17b:'Usa o usó otra marca',
   p24:'Conoce el bidón de 12 L y no lo usa',
   p23:'No usa bidones de 12 L (si los usa, se guarda «Sí, lo uso»)',
@@ -1071,6 +1067,7 @@ function validateSection(sid){
     e.textContent = e.dataset.def;
     let bad = !answered(q);
     if (!bad && q.type==='counts'){ const m = countsError(q); if (m){ e.textContent = m; bad = true; } }
+    if (!bad && q.check){ const m = q.check(responses); if (m){ e.textContent = m; bad = true; } }
     if (bad){ b.classList.add('error'); if (!first) first = b; valid = false; }
   });
   if (first) first.scrollIntoView({behavior:'smooth', block:'center'});
@@ -1096,8 +1093,7 @@ async function finishSurvey(){
     imputarPrincipales();
     if (['12','ambos'].includes(responses.p10)) responses.p23 = 'si_uso';   // ya usa el de 12 L: no se le pregunta
     if (responses.p4==='1' && responses.p2){   // vive sola una persona: p5 no se pregunta, se completa con su edad
-      const e = Number(responses.p2);
-      responses['p5_' + (e<30 ? '18_29' : e<45 ? '30_44' : e<60 ? '45_59' : e<75 ? '60_74' : '75')] = 1;
+      responses.p5c = [Number(responses.p2) < 65 ? 'adultos' : 'mayores'];
     }
     // conteos: las filas en cero se guardan como 0
     Object.values(QMAP).filter(q=>q.type==='counts' && responses[q.matchWith]!==undefined).forEach(q=>q.rows.forEach(r=>{ const k=q.id+'_'+r.v; responses[k] = Number(responses[k])||0; }));
